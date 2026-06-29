@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash($HOME/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.3/skills/subagent-driven-development/scripts/task-brief *)",
+      "Bash(git init *)",
+      "Bash(git commit *)",
+      "Bash(npm install *)",
+      "Bash(git add *)"
+    ]
+  }
+}
