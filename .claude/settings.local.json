@@ -5,7 +5,9 @@
       "Bash(git init *)",
       "Bash(git commit *)",
       "Bash(npm install *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(npx prisma *)",
+      "Bash(npx tsc *)"
     ]
   }
 }

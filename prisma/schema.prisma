@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Persona {
+  id            String         @id @default(uuid())
+  clientId      String
+  name          String
+  avatar        String         @default("💭")
+  personality   String         @default("")
+  background    String         @default("")
+  speakingStyle String         @default("")
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+  messages      Message[]
+
+  @@index([clientId])
+}
+
+model Conversation {
+  id        String    @id @default(uuid())
+  clientId  String
+  personaId String
+  title     String    @default("新对话")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  persona   Persona   @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@index([clientId])
+  @@index([personaId])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  personaId      String
+  conversationId String
+  role           String       // "user" | "assistant"
+  content        String
+  createdAt      DateTime     @default(now())
+  persona        Persona      @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([personaId])
+}
