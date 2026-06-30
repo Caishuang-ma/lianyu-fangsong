@@ -49,6 +49,32 @@ export function buildGenerationPrompt(name: string): string {
 只输出 JSON，不要其他文字。`;
 }
 
+// ── JSON parse helper ──
+
+function parsePersonaJson(raw: string): PersonaGenerateResult {
+  // First attempt: direct parse
+  try {
+    return JSON.parse(raw) as PersonaGenerateResult;
+  } catch {
+    // Second attempt: extract JSON from markdown code fences
+    const match = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (match) {
+      try {
+        return JSON.parse(match[1].trim()) as PersonaGenerateResult;
+      } catch {
+        throw new Error(
+          `Failed to parse persona JSON even after extracting from code fences. ` +
+          `Raw content starts with: ${raw.slice(0, 120)}...`
+        );
+      }
+    }
+    throw new Error(
+      `Failed to parse persona JSON. No valid JSON found in response. ` +
+      `Raw content starts with: ${raw.slice(0, 120)}...`
+    );
+  }
+}
+
 // ── DeepSeek adapter ──
 
 class DeepSeekService implements AIService {
@@ -116,6 +142,23 @@ class DeepSeekService implements AIService {
         }
       }
     }
+
+    // Flush remaining buffer
+    if (buffer.trim()) {
+      const remaining = buffer.trim();
+      if (remaining.startsWith("data: ")) {
+        const data = remaining.slice(6);
+        if (data !== "[DONE]") {
+          try {
+            const parsed = JSON.parse(data);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) yield content;
+          } catch {
+            // skip
+          }
+        }
+      }
+    }
   }
 
   async generatePersona(name: string): Promise<PersonaGenerateResult> {
@@ -143,7 +186,7 @@ class DeepSeekService implements AIService {
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content || "";
-    return JSON.parse(content) as PersonaGenerateResult;
+    return parsePersonaJson(content);
   }
 }
 
