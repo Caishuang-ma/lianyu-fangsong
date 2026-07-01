@@ -14,6 +14,7 @@ export default function NewPersonaPage() {
   const clientId = useClientId();
   const [generated, setGenerated] = useState<PersonaGenerateResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleGenerated = (result: PersonaGenerateResult) => {
     setGenerated(result);
@@ -21,16 +22,27 @@ export default function NewPersonaPage() {
 
   const handleCreate = async (input: PersonaInput) => {
     setSaving(true);
-    const res = await fetch("/api/personas", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-client-id": clientId,
-      },
-      body: JSON.stringify(input),
-    });
-    const persona = await res.json();
-    router.push(`/chat/${persona.id}`);
+    setSaveError(null);
+    try {
+      const res = await fetch("/api/personas", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-client-id": clientId,
+        },
+        body: JSON.stringify(input),
+      });
+      const persona = await res.json();
+      if (!res.ok || persona.error) {
+        setSaveError(persona.error || "创建角色失败，请稍后重试");
+        setSaving(false);
+        return;
+      }
+      router.push(`/chat/${persona.id}`);
+    } catch {
+      setSaveError("网络错误，请检查连接后重试");
+      setSaving(false);
+    }
   };
 
   // Compute initial form values from AI generation or defaults
@@ -60,6 +72,12 @@ export default function NewPersonaPage() {
           <p className="mt-4 text-sm text-center text-gray-500">
             AI 已为你生成了角色设定，你可以直接保存或修改后再保存
           </p>
+        )}
+
+        {saveError && (
+          <div className="mt-4 bg-red-50 border border-red-100 rounded-lg px-4 py-3 text-sm text-red-600 text-center">
+            {saveError}
+          </div>
         )}
 
         <div className="mt-6 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">

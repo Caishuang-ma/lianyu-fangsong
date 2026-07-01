@@ -71,16 +71,24 @@ export default function ConversationChatPage() {
   }, [clientId, conversationId, loadHistory]);
 
   const handleNewConversation = useCallback(async () => {
-    const res = await fetch("/api/conversations", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-client-id": clientId,
-      },
-      body: JSON.stringify({ personaId }),
-    });
-    const conv = await res.json();
-    router.push(`/chat/${personaId}/${conv.id}`);
+    try {
+      const res = await fetch("/api/conversations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-client-id": clientId,
+        },
+        body: JSON.stringify({ personaId }),
+      });
+      const conv = await res.json();
+      if (!res.ok || conv.error || !conv.id) {
+        alert(conv.error || "创建对话失败，请稍后重试");
+        return;
+      }
+      router.push(`/chat/${personaId}/${conv.id}`);
+    } catch {
+      alert("网络错误，请检查连接后重试");
+    }
   }, [clientId, personaId, router]);
 
   const handleDeleteConversation = useCallback(
