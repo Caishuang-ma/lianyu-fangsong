@@ -19,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-CN">
-      <body className="h-screen overflow-hidden">{children}</body>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }
