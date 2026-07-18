@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // SQLite native module must be external in edge/serverless — not an issue for nodejs runtime
+  output: "standalone",
+  // SQLite native module must be external — handled by standalone output
+  serverExternalPackages: ["@prisma/client"],
 };
 
 export default nextConfig;

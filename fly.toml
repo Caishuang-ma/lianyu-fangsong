@@ -1,0 +1,26 @@
+# ============================================================
+# 炼狱 (Lianyu) — Fly.io 部署配置
+# 免费额度: $5/月信用额，够跑一个小型 demo
+# ============================================================
+
+app = "lianyu-fangsong"
+primary_region = "sin"  # 新加坡 — 中国大陆/东南亚延迟最低
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true   # 无人访问时自动休眠省额度
+  auto_start_machines = true  # 有人访问时自动唤醒
+  min_machines_running = 0    # 允许休眠到 0（demo 省费用）
+
+[[vm]]
+  memory = "512mb"            # Next.js 需要多一点内存（256 太紧）
+  cpu_kind = "shared"
+  cpus = 1
+
+[mounts]
+  source = "lianyu_data"
+  destination = "/app/data"

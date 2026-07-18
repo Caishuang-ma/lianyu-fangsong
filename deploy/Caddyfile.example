@@ -1,0 +1,26 @@
+# ============================================================
+# Caddy 反代配置 — 复制到 /etc/caddy/Caddyfile
+# 自动获取 Let's Encrypt HTTPS 证书，无需手动管理
+# ============================================================
+
+# ---- Docker 部署版 ----
+# your-domain.com {
+#     reverse_proxy localhost:3000
+#     encode gzip zstd
+#     header {
+#         X-Frame-Options "SAMEORIGIN"
+#         X-Content-Type-Options "nosniff"
+#         -Server
+#     }
+# }
+
+# ---- 直接部署版（将下方 your-domain.com 改为真实域名）----
+your-domain.com {
+    reverse_proxy localhost:3000
+    encode gzip zstd
+    header {
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+}
